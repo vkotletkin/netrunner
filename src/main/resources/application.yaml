@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: netrunner
+
+  # --- 1) PostgreSQL ---
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:netrunner}
+    username: ${POSTGRES_USER:netrunner}
+    password: ${POSTGRES_PASSWORD:netrunner}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  # --- 4) RabbitMQ (один кластер) ---
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+
+  # --- 2) S3 (MinIO / Yandex / AWS) ---
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:ru-central1}
+      credentials:
+        access-key: ${AWS_ACCESS_KEY_ID:}
+        secret-key: ${AWS_SECRET_ACCESS_KEY:}
+      s3:
+        # Для чистого AWS S3 — убери endpoint и path-style
+        endpoint: ${S3_ENDPOINT:http://localhost:9000}
+        path-style-access-enabled: true
+
+  ai:
+    model:
+      chat: ollama
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: llama3.2
+    mcp:
+      server:
+        protocol: STREAMABLE
+        name: netrunner
+        version: 0.0.1
+        type: SYNC
+        instructions: Demo MCP tools from the netrunner service (ping, echo, current_time, search_orders, k8s_*, ssh_*, health_*).
+
+# --- 3) Kubernetes: несколько клиентов по kubeconfig ---
+netrunner:
+  # Health других сервисов через RestClient (GET /actuator/health и т.п.)
+  health:
+    timeout: 3s
+    services:
+      - name: netrunner-self
+        url: http://localhost:8080/actuator/health
+      # - name: orders
+      #   url: http://orders:8080/actuator/health
+      # - name: payments
+      #   url: http://payments:8080/actuator/health
+
+  kubernetes:
+    clusters:
+      - name: local
+        kubeconfig: ${user.home}/.kube/config
+      # - name: prod
+      #   kubeconfig: ${user.home}/.kube/prod.kubeconfig
+      # - name: stage
+      #   kubeconfig: ${user.home}/.kube/stage.kubeconfig
+
+  # --- 5) SSH: хосты для мониторинга (uptime, df, free, journalctl…) ---
+  ssh:
+    hosts:
+      - name: app-1
+        host: ${SSH_APP1_HOST:127.0.0.1}
+        port: ${SSH_APP1_PORT:22}
+        username: ${SSH_APP1_USER:deploy}
+        # Либо ключ, либо пароль (ключ предпочтительнее)
+        private-key-path: ${SSH_APP1_KEY:${user.home}/.ssh/id_ed25519}
+        # password: ${SSH_APP1_PASSWORD:}
+        # known-hosts-path: ${user.home}/.ssh/known_hosts
+      # - name: db-1
+      #   host: 10.0.0.20
+      #   port: 22
+      #   username: deploy
+      #   private-key-path: ${user.home}/.ssh/id_ed25519
