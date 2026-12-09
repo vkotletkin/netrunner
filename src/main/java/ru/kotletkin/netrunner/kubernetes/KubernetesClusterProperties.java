@@ -1,7 +1,5 @@
 package ru.kotletkin.netrunner.kubernetes;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +11,8 @@ import java.util.List;
  * netrunner.kubernetes.clusters[0].kubeconfig=/path/to/prod.kubeconfig
  * </pre>
  */
-@ConfigurationProperties(prefix = "netrunner.kubernetes")
+// Слайс выключен.
+// @ConfigurationProperties(prefix = "netrunner.kubernetes")
 public class KubernetesClusterProperties {
 
     private List<Cluster> clusters = new ArrayList<>();

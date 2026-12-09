@@ -1,47 +1,48 @@
 package ru.kotletkin.netrunner.mcp;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
+import ru.kotletkin.netrunner.health.HealthCheckResult;
 import ru.kotletkin.netrunner.health.HealthCheckService;
+import ru.kotletkin.netrunner.health.HealthTarget;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class HealthTools {
 
     private final HealthCheckService healthChecks;
 
-    public HealthTools(HealthCheckService healthChecks) {
-        this.healthChecks = healthChecks;
-    }
-
     @McpTool(
             name = "health_list_services",
-            description = "Список сервисов с настроенными health URL (netrunner.health.services)."
+            description = "Список сервисов с настроенными health URL (netrunner.health.services): name, url, description."
     )
-    public List<Map<String, String>> listServices() {
-        return healthChecks.listServices();
+    public Collection<HealthTarget> listServices() {
+        return healthChecks.getAllHealthTargets();
     }
 
     @McpTool(
             name = "health_check",
             description = "Проверить health одного сервиса по имени: GET url через RestClient "
-                    + "(обычно /actuator/health). Возвращает ok, httpStatus, body, latencyMs."
+                    + "(обычно /actuator/health). Возвращает ok, httpStatus, body, error, latencyMs. "
+                    + "Имя должно быть из health_list_services."
     )
-    public Map<String, Object> check(
+    public HealthCheckResult check(
             @McpToolParam(description = "Имя сервиса из health_list_services", required = true)
             String service
     ) {
-        return healthChecks.check(service);
+        return healthChecks.checkHealthTargetByName(service);
     }
 
     @McpTool(
             name = "health_check_all",
-            description = "Проверить health всех настроенных сервисов."
+            description = "Проверить health всех настроенных сервисов. Проверки идут параллельно."
     )
-    public List<Map<String, Object>> checkAll() {
-        return healthChecks.checkAll();
+    public List<HealthCheckResult> checkAll() {
+        return healthChecks.checkAllHealthTargets();
     }
 }

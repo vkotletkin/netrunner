@@ -46,7 +46,7 @@ spring:
         name: netrunner
         version: 0.0.1
         type: SYNC
-        instructions: Demo MCP tools from the netrunner service (ping, echo, current_time, search_orders, k8s_*, ssh_*, health_*).
+        instructions: Health MCP tools (health_list_services, health_check, health_check_all).
 
 # --- 3) Kubernetes: несколько клиентов по kubeconfig ---
 netrunner:
@@ -62,14 +62,14 @@ netrunner:
       # - name: payments
       #   url: http://payments:8080/actuator/health
 
-  kubernetes:
-    clusters:
-      - name: local
-        kubeconfig: ${user.home}/.kube/config
-      # - name: prod
-      #   kubeconfig: ${user.home}/.kube/prod.kubeconfig
-      # - name: stage
-      #   kubeconfig: ${user.home}/.kube/stage.kubeconfig
+  # kubernetes:
+  #   clusters:
+  #     - name: local
+  #       kubeconfig: ${user.home}/.kube/config
+  #     # - name: prod
+  #     #   kubeconfig: ${user.home}/.kube/prod.kubeconfig
+  #     # - name: stage
+  #     #   kubeconfig: ${user.home}/.kube/stage.kubeconfig
 
   # --- 5) SSH: хосты для мониторинга (uptime, df, free, journalctl…) ---
   ssh:

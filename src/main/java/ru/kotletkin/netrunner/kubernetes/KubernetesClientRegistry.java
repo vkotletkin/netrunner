@@ -5,7 +5,6 @@ import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.KubernetesClientBuilder;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,7 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Spring Cloud Kubernetes для этого не нужен — он про «я уже внутри одного кластера».
  */
 @Slf4j
-@Component
+// Слайс выключен.
+// @Component
 public class KubernetesClientRegistry {
 
     private final Map<String, Path> kubeconfigByCluster;
