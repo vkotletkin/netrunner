@@ -18,15 +18,15 @@ import java.util.stream.Collectors;
 public class HealthCheckService {
 
     private final RestClient restClient;
-    private final Map<String, ServiceUnderHealthCheck> serviceUnderHealthChecks;
+    private final Map<String, HealthTarget> healthTargets;
 
     // Last initialization in services list is more important
     public HealthCheckService(RestClient healthRestClient, HealthCheckProperties properties) {
         this.restClient = healthRestClient;
-        this.serviceUnderHealthChecks = Collections.unmodifiableMap(
-                properties.serviceUnderHealthChecks().stream().distinct()
+        this.healthTargets = Collections.unmodifiableMap(
+                properties.healthTargets().stream().distinct()
                         .collect(Collectors.toMap(
-                                ServiceUnderHealthCheck::name,
+                                HealthTarget::name,
                                 Function.identity(),
                                 (_, replacement) -> replacement,
                                 LinkedHashMap::new
@@ -38,26 +38,25 @@ public class HealthCheckService {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
     }
 
-    public Collection<ServiceUnderHealthCheck> getAllServiceUnderHealthChecks() {
-        return serviceUnderHealthChecks.values();
+    public Collection<HealthTarget> getAllServiceUnderHealthChecks() {
+        return healthTargets.values();
     }
 
-    public UrlCheck checkServiceByName(String name) {
-        ServiceUnderHealthCheck serviceUnderHealthCheck = serviceUnderHealthChecks.get(name);
-        if (serviceUnderHealthCheck == null) {
-            // TODO: refactor exception
-            throw new RuntimeException(name + " not found");
+    public HealthCheckResult checkServiceByName(String name) {
+        HealthTarget healthTarget = healthTargets.get(name);
+        if (healthTarget == null) {
+            throw new IllegalArgumentException(String.format("Service under health check with name '%s' does not exist", name));
         }
-        return checkUrl(serviceUnderHealthCheck.name(), serviceUnderHealthCheck.url());
+        return checkUrl(healthTarget.name(), healthTarget.url());
     }
 
-    public List<UrlCheck> checkAllServices() {
-        List<UrlCheck> urlChecks = new ArrayList<>();
-        serviceUnderHealthChecks.keySet().forEach(i -> urlChecks.add(checkServiceByName(i)));
-        return urlChecks;
+    public List<HealthCheckResult> checkAllServices() {
+        List<HealthCheckResult> healthCheckResults = new ArrayList<>();
+        healthTargets.keySet().forEach(i -> healthCheckResults.add(checkServiceByName(i)));
+        return healthCheckResults;
     }
 
-    private UrlCheck checkUrl(String name, String url) {
+    private HealthCheckResult checkUrl(String name, String url) {
         long started = System.nanoTime();
         try {
             ResponseEntity<String> response = restClient.get()
@@ -66,7 +65,7 @@ public class HealthCheckService {
                     .onStatus(HttpStatusCode::isError, (_, _) -> {
                     })
                     .toEntity(String.class);
-            return new UrlCheck(
+            return new HealthCheckResult(
                     name,
                     url,
                     response.getStatusCode().is2xxSuccessful(),
@@ -75,7 +74,7 @@ public class HealthCheckService {
                     null,
                     elapsedMs(started));
         } catch (RestClientException | IllegalArgumentException e) {
-            return new UrlCheck(name, url, false, null, null, e.getMessage(), elapsedMs(started));
+            return new HealthCheckResult(name, url, false, null, null, e.getMessage(), elapsedMs(started));
         }
     }
 }

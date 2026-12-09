@@ -1,6 +1,6 @@
 package ru.kotletkin.netrunner.health;
 
-public record UrlCheck(
+public record HealthCheckResult(
         String name,
         String url,
         boolean ok,
