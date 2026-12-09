@@ -42,10 +42,10 @@ spring:
         model: llama3.2
     mcp:
       server:
-        protocol: STREAMABLE
+        protocol: modern
         name: netrunner
-        version: 0.0.1
-        type: SYNC
+        version: 1.0.0
+        type: sync
         instructions: Health MCP tools (health_list_services, health_check, health_check_all).
 
 # --- 3) Kubernetes: несколько клиентов по kubeconfig ---
