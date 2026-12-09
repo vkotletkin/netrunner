@@ -9,6 +9,9 @@ import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -51,9 +54,16 @@ public class HealthCheckService {
     }
 
     public List<HealthCheckResult> checkAllServices() {
-        List<HealthCheckResult> healthCheckResults = new ArrayList<>();
-        healthTargets.keySet().forEach(i -> healthCheckResults.add(checkServiceByName(i)));
-        return healthCheckResults;
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<CompletableFuture<HealthCheckResult>> futures = healthTargets.values().stream()
+                    .map(target ->
+                            CompletableFuture.supplyAsync(
+                                    () -> checkUrl(target.name(), target.url()), executor))
+                    .toList();
+            return futures.stream()
+                    .map(CompletableFuture::join)
+                    .toList();
+        }
     }
 
     private HealthCheckResult checkUrl(String name, String url) {
