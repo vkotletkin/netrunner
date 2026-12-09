@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-@Slf4j
 @Service
 public class HealthCheckService {
 
@@ -41,11 +40,11 @@ public class HealthCheckService {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
     }
 
-    public Collection<HealthTarget> getAllServiceUnderHealthChecks() {
+    public Collection<HealthTarget> getAllHealthTargets() {
         return healthTargets.values();
     }
 
-    public HealthCheckResult checkServiceByName(String name) {
+    public HealthCheckResult checkHealthTargetByName(String name) {
         HealthTarget healthTarget = healthTargets.get(name);
         if (healthTarget == null) {
             throw new IllegalArgumentException(String.format("Service under health check with name '%s' does not exist", name));
@@ -53,7 +52,7 @@ public class HealthCheckService {
         return checkUrl(healthTarget.name(), healthTarget.url());
     }
 
-    public List<HealthCheckResult> checkAllServices() {
+    public List<HealthCheckResult> checkAllHealthTargets() {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<CompletableFuture<HealthCheckResult>> futures = healthTargets.values().stream()
                     .map(target ->
