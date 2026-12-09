@@ -50,6 +50,10 @@ spring:
 
 # --- 3) Kubernetes: несколько клиентов по kubeconfig ---
 netrunner:
+  # HTTP API управления RabbitMQ (порт 15672), логин берётся из spring.rabbitmq
+  rabbitmq:
+    management-url: http://${RABBITMQ_HOST:localhost}:${RABBITMQ_MANAGEMENT_PORT:15672}/api
+
   # Health других сервисов через RestClient (GET /actuator/health и т.п.)
   health:
     timeout: 3s
