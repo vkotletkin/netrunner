@@ -1,88 +1,81 @@
 package ru.kotletkin.netrunner.health;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.net.URI;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-/**
- * Пример проверки health других сервисов через {@link RestClient}.
- *
- * <pre>{@code
- * // Суть вызова:
- * ResponseEntity<String> response = restClient.get()
- *         .uri("http://orders:8080/actuator/health")
- *         .retrieve()
- *         .toEntity(String.class);
- * // 2xx + body {"status":"UP"} → сервис жив
- * }</pre>
- */
+@Slf4j
 @Service
 public class HealthCheckService {
 
     private final RestClient restClient;
-    private final Map<String, HealthCheckProperties.Service> servicesByName;
+    private final Map<String, ServiceUnderHealthCheck> serviceUnderHealthChecks;
 
+    // Last initialization in services list is more important
     public HealthCheckService(RestClient healthRestClient, HealthCheckProperties properties) {
         this.restClient = healthRestClient;
+        this.serviceUnderHealthChecks = Collections.unmodifiableMap(
+                properties.serviceUnderHealthChecks().stream().distinct()
+                        .collect(Collectors.toMap(
+                                ServiceUnderHealthCheck::name,
+                                Function.identity(),
+                                (_, replacement) -> replacement,
+                                LinkedHashMap::new
+                        ))
+        );
+    }
 
-        Map<String, HealthCheckProperties.Service> map = new LinkedHashMap<>();
-        for (HealthCheckProperties.Service service : properties.getServices()) {
-            if (!StringUtils.hasText(service.getName()) || !StringUtils.hasText(service.getUrl())) {
-                throw new IllegalStateException("netrunner.health.services[] requires name and url");
-            }
-            if (map.put(service.getName(), service) != null) {
-                throw new IllegalStateException("Duplicate health service name: " + service.getName());
-            }
+    private static long elapsedMs(long startedNanos) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
+    }
+
+    public Collection<ServiceUnderHealthCheck> getAllServiceUnderHealthChecks() {
+        return serviceUnderHealthChecks.values();
+    }
+
+    public UrlCheck checkServiceByName(String name) {
+        ServiceUnderHealthCheck serviceUnderHealthCheck = serviceUnderHealthChecks.get(name);
+        if (serviceUnderHealthCheck == null) {
+            // TODO: refactor exception
+            throw new RuntimeException(name + " not found");
         }
-        this.servicesByName = Map.copyOf(map);
+        return checkUrl(serviceUnderHealthCheck.name(), serviceUnderHealthCheck.url());
     }
 
-    public List<Map<String, String>> listServices() {
-        return servicesByName.values().stream()
-                .map(s -> Map.of("name", s.getName(), "url", s.getUrl()))
-                .toList();
+    public List<UrlCheck> checkAllServices() {
+        List<UrlCheck> urlChecks = new ArrayList<>();
+        serviceUnderHealthChecks.keySet().forEach(i -> urlChecks.add(checkServiceByName(i)));
+        return urlChecks;
     }
 
-    public Map<String, Object> check(String name) {
-        HealthCheckProperties.Service service = servicesByName.get(name);
-        if (service == null) {
-            throw new IllegalArgumentException(
-                    "Unknown service '%s'. Known: %s".formatted(name, servicesByName.keySet()));
-        }
-        return checkUrl(service.getName(), service.getUrl());
-    }
-
-    public Map<String, Object> checkUrl(String name, String url) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("name", name);
-        result.put("url", url);
+    private UrlCheck checkUrl(String name, String url) {
         long started = System.nanoTime();
         try {
             ResponseEntity<String> response = restClient.get()
-                    .uri(url)
+                    .uri(URI.create(url))
                     .retrieve()
+                    .onStatus(HttpStatusCode::isError, (_, _) -> {
+                    })
                     .toEntity(String.class);
-
-            result.put("ok", response.getStatusCode().is2xxSuccessful());
-            result.put("httpStatus", response.getStatusCode().value());
-            result.put("body", response.getBody());
-        } catch (RestClientException e) {
-            result.put("ok", false);
-            result.put("error", e.getMessage());
+            return new UrlCheck(
+                    name,
+                    url,
+                    response.getStatusCode().is2xxSuccessful(),
+                    response.getStatusCode().value(),
+                    response.getBody(),
+                    null,
+                    elapsedMs(started));
+        } catch (RestClientException | IllegalArgumentException e) {
+            return new UrlCheck(name, url, false, null, null, e.getMessage(), elapsedMs(started));
         }
-        result.put("latencyMs", (System.nanoTime() - started) / 1_000_000);
-        return result;
-    }
-
-    public List<Map<String, Object>> checkAll() {
-        return servicesByName.keySet().stream()
-                .map(this::check)
-                .toList();
     }
 }
