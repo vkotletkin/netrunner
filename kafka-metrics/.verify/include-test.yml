@@ -1,0 +1,16 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "kafka.server:type=group-coordinator-metrics,*"
+  - "kafka.server:type=group-coordinator-metrics"
+  - "kafka.server:type=socket-server-metrics,*"
+  - "kafka.server:type=socket-server-metrics"
+  - "kafka.server:type=share-coordinator-metrics,*"
+  - "kafka.server:type=share-coordinator-metrics"
+  - "kafka.server:type=transaction-coordinator-metrics,*"
+  - "kafka.server:type=transaction-coordinator-metrics"
+  - "kafka.coordinator.group:type=GroupMetadataManager,*"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=Runtime"
+  - "java.lang:type=GarbageCollector,name=*"
+  - "java.lang:type=Threading"

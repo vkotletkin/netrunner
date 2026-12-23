@@ -1,0 +1,47 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "java.lang:type=Memory"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=OperatingSystem,*"
+  - "java.lang:type=Runtime"
+  - "java.lang:type=Runtime,*"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Threading,*"
+  - "java.lang:type=GarbageCollector,*"
+  - "java.lang:type=GarbageCollector,name=*"
+rules:
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>(used|max|committed|init)'
+    name: jvm_heap_memory_$1_bytes
+    type: GAUGE
+  - pattern: 'java.lang<type=Memory><NonHeapMemoryUsage>(used|max|committed|init)'
+    name: jvm_nonheap_memory_$1_bytes
+    type: GAUGE
+  - pattern: java.lang<type=GarbageCollector, name=(.+)><CollectionCount
+    name: jvm_gc_collection_count
+    type: COUNTER
+    labels:
+      gc: "$1"
+  - pattern: java.lang<type=GarbageCollector, name=(.+)><CollectionTime
+    name: jvm_gc_collection_time_ms
+    type: COUNTER
+    labels:
+      gc: "$1"
+  - pattern: java.lang<type=OperatingSystem><ProcessCpuLoad
+    name: jvm_process_cpu_load
+    type: GAUGE
+  - pattern: java.lang<type=OperatingSystem><SystemCpuLoad
+    name: jvm_system_cpu_load
+    type: GAUGE
+  - pattern: java.lang<type=OperatingSystem><OpenFileDescriptorCount
+    name: jvm_open_file_descriptors
+    type: GAUGE
+  - pattern: java.lang<type=OperatingSystem><MaxFileDescriptorCount
+    name: jvm_max_file_descriptors
+    type: GAUGE
+  - pattern: java.lang<type=Threading><ThreadCount
+    name: jvm_thread_count
+    type: GAUGE
+  - pattern: java.lang<type=Runtime><Uptime
+    name: jvm_uptime_ms
+    type: GAUGE

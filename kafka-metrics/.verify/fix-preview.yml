@@ -1,0 +1,65 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "kafka.server:type=group-coordinator-metrics"
+  - "kafka.server:type=group-coordinator-metrics,*"
+  - "kafka.server:type=share-coordinator-metrics"
+  - "kafka.server:type=share-coordinator-metrics,*"
+  - "kafka.server:type=socket-server-metrics"
+  - "kafka.server:type=socket-server-metrics,*"
+  - "kafka.server:type=transaction-coordinator-metrics"
+  - "kafka.server:type=transaction-coordinator-metrics,*"
+  - "kafka.coordinator.group:type=GroupMetadataManager,*"
+  - "kafka.server:type=raft-metrics"
+  - "java.lang:type=Memory"
+  - "java.lang:type=GarbageCollector,name=*"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Runtime"
+rules:
+  - pattern: "kafka.server<type=raft-metrics><>current-state: ([a-z]+)"
+    name: kafka_server_raft_metrics_current_state
+    type: GAUGE
+    value: 1
+    labels:
+      state: "$1"
+  - pattern: "kafka.server<type=raft-metrics><>(.+-max):"
+    name: kafka_server_raft_metrics_$1
+    type: GAUGE
+  - pattern: "kafka.server<type=raft-metrics><>(.+):"
+    name: kafka_server_raft_metrics_$1
+    type: GAUGE
+  - pattern: kafka.coordinator.group<type=GroupMetadataManager, name=(.+)><>Value
+    name: kafka_coordinator_group_groupmetadatamanager_$1
+    type: GAUGE
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>(used|max|committed|init)'
+    name: jvm_heap_memory_$1_bytes
+    type: GAUGE
+  - pattern: 'java.lang<type=GarbageCollector, name=(.+)><CollectionCount:.*'
+    name: jvm_gc_collection_count
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<type=GarbageCollector, name=(.+)><CollectionTime:.*'
+    name: jvm_gc_collection_time_ms
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<type=OperatingSystem><ProcessCpuLoad:.*'
+    name: jvm_process_cpu_load
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><SystemCpuLoad:.*'
+    name: jvm_system_cpu_load
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><OpenFileDescriptorCount:.*'
+    name: jvm_open_file_descriptors
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><MaxFileDescriptorCount:.*'
+    name: jvm_max_file_descriptors
+    type: GAUGE
+  - pattern: 'java.lang<type=Threading><ThreadCount:.*'
+    name: jvm_thread_count
+    type: GAUGE
+  - pattern: 'java.lang<type=Runtime><Uptime:.*'
+    name: jvm_uptime_ms
+    type: GAUGE

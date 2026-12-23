@@ -1,0 +1,61 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "java.lang:type=Memory"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=OperatingSystem,*"
+  - "java.lang:type=Runtime"
+  - "java.lang:type=Runtime,*"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Threading,*"
+  - "java.lang:type=GarbageCollector,*"
+  - "java.lang:type=GarbageCollector,name=*"
+rules:
+  - pattern: 'java.lang<type=OperatingSystem><ProcessCpuLoad>'
+    name: test_cpu_old
+    type: GAUGE
+  - pattern: 'java.lang<name=null, type=OperatingSystem><ProcessCpuLoad>'
+    name: test_cpu_namenull_space
+    type: GAUGE
+  - pattern: 'java.lang<name=null,type=OperatingSystem><ProcessCpuLoad>'
+    name: test_cpu_namenull
+    type: GAUGE
+  - pattern: 'java.lang<.*ProcessCpuLoad.*>'
+    name: test_cpu_loose
+    type: GAUGE
+  - pattern: 'java.lang<.*type=OperatingSystem.*><ProcessCpuLoad>'
+    name: test_cpu_flex
+    type: GAUGE
+  - pattern: 'java.lang<type=Runtime><Uptime>'
+    name: test_uptime_old
+    type: GAUGE
+  - pattern: 'java.lang<name=null, type=Runtime><Uptime>'
+    name: test_uptime_namenull_space
+    type: GAUGE
+  - pattern: 'java.lang<.*type=Runtime.*><Uptime>'
+    name: test_uptime_flex
+    type: GAUGE
+  - pattern: 'java.lang<type=Threading><ThreadCount>'
+    name: test_threads_old
+    type: GAUGE
+  - pattern: 'java.lang<.*type=Threading.*><ThreadCount>'
+    name: test_threads_flex
+    type: GAUGE
+  - pattern: 'java.lang<type=GarbageCollector, name=(.+)><CollectionTime>'
+    name: test_gc_old
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<name=(.+), type=GarbageCollector><CollectionTime>'
+    name: test_gc_namefirst_space
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<name=(.+),type=GarbageCollector><CollectionTime>'
+    name: test_gc_namefirst
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<.*GarbageCollector.*><CollectionTime>'
+    name: test_gc_loose
+    type: GAUGE

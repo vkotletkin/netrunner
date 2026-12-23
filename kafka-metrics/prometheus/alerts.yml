@@ -1,0 +1,97 @@
+groups:
+  - name: kafka-4.3
+    rules:
+      - alert: KafkaActiveControllerMissing
+        expr: sum(kafka_controller_kafkacontroller_activecontrollercount) != 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "KRaft cluster must have exactly one active controller"
+
+      - alert: KafkaOfflinePartitions
+        expr: max(kafka_controller_kafkacontroller_offlinepartitionscount) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Offline partitions detected"
+
+      - alert: KafkaUnderMinIsr
+        expr: sum(kafka_server_replicamanager_underminisrpartitioncount) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Partitions below min.insync.replicas"
+
+      - alert: KafkaUnderReplicated
+        expr: sum(kafka_server_replicamanager_underreplicatedpartitions) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Under-replicated partitions for more than 5 minutes"
+
+      - alert: KafkaUncleanLeaderElection
+        expr: increase(kafka_controller_controllerstats_uncleanleaderelections_total[10m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Unclean leader election — possible data loss"
+
+      - alert: KafkaOfflineLogDirectory
+        expr: kafka_log_logmanager_offlinelogdirectorycount > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Broker has an offline log directory"
+
+      - alert: KafkaRequestHandlerSaturated
+        expr: kafka_server_kafkarequesthandlerpool_requesthandleravgidle_percent < 0.3
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Request handler idle ratio below 0.3"
+
+      - alert: KafkaNetworkProcessorSaturated
+        expr: kafka_network_socketserver_networkprocessoravgidle_percent < 0.3
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Network processor idle ratio below 0.3"
+
+      - alert: KafkaControllerBusy
+        expr: kafka_controller_controllereventmanager_avgidleratio < 0.3
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Controller event thread idle ratio below 0.3"
+
+      - alert: KafkaMetadataLag
+        expr: kafka_server_broker_metadata_metrics_last_applied_record_lag_ms > 30000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Broker metadata apply lag above 30s"
+
+      - alert: KafkaFailedProduce
+        expr: sum by (instance) (rate(kafka_server_brokertopicmetrics_failedproducerequests_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Failed produce requests"
+
+      - alert: KafkaHeapHigh
+        expr: jvm_heap_memory_used_bytes / jvm_heap_memory_max_bytes > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka JVM heap above 85%"

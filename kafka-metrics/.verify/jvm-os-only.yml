@@ -1,0 +1,18 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=OperatingSystem,*"
+rules:
+  - pattern: 'java.lang<(.+)><(.+)>'
+    name: test_os_composite
+    type: GAUGE
+    labels:
+      bean: "$1"
+      attr: "$2"
+  - pattern: 'java.lang<(.+)><(.+)'
+    name: test_os_attr
+    type: GAUGE
+    labels:
+      bean: "$1"
+      attr: "$2"

@@ -1,0 +1,26 @@
+startDelaySeconds: 0
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+
+includeObjectNames:
+  - "kafka.log:type=Log,name=Size,*"
+  - "kafka.log:type=Log,name=RetentionSizeInPercent,*"
+  - "kafka.log:type=Log,name=NumLogSegments,*"
+  - "kafka.log:type=Log,name=LogStartOffset,*"
+  - "kafka.log:type=Log,name=LogEndOffset,*"
+  - "kafka.log.remote:type=RemoteLogManager,name=RetentionSizeInPercent,*"
+  - "kafka.log.remote:type=RemoteLogManager,name=LocalRetentionSizeInPercent,*"
+
+rules:
+  - pattern: kafka.log<type=Log, name=(.+), topic=(.+), partition=(.+)><>Value
+    name: kafka_log_log_$1
+    type: GAUGE
+    labels:
+      topic: "$2"
+      partition: "$3"
+  - pattern: kafka.log.remote<type=RemoteLogManager, name=(.+), topic=(.+), partition=(.+)><>Value
+    name: kafka_log_remote_remotelogmanager_$1
+    type: GAUGE
+    labels:
+      topic: "$2"
+      partition: "$3"

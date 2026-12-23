@@ -1,0 +1,67 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "kafka.server:type=group-coordinator-metrics"
+  - "kafka.server:type=group-coordinator-metrics,*"
+  - "kafka.server:type=socket-server-metrics"
+  - "kafka.server:type=socket-server-metrics,*"
+  - "kafka.coordinator.group:type=GroupMetadataManager,*"
+  - "java.lang:type=Memory"
+  - "java.lang:type=GarbageCollector,name=*"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Runtime"
+rules:
+  - pattern: 'kafka.server<type=group-coordinator-metrics, (.+)=(.+)><>(.+):'
+    name: kafka_server_group_coordinator_metrics_$3
+    type: GAUGE
+    labels:
+      "$1": "$2"
+  - pattern: 'kafka.server<type=group-coordinator-metrics><>(.+):'
+    name: kafka_server_group_coordinator_metrics_$1
+    type: GAUGE
+  - pattern: 'kafka.server<type=socket-server-metrics, (.+)=(.+), (.+)=(.+)><>(.+):'
+    name: kafka_server_socket_server_metrics_$5
+    type: GAUGE
+    labels:
+      "$1": "$2"
+      "$3": "$4"
+  - pattern: 'kafka.server<type=socket-server-metrics, (.+)=(.+)><>(.+):'
+    name: kafka_server_socket_server_metrics_$3
+    type: GAUGE
+    labels:
+      "$1": "$2"
+  - pattern: 'kafka.server<type=socket-server-metrics><>(.+):'
+    name: kafka_server_socket_server_metrics_$1
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><>(ProcessCpuLoad|SystemCpuLoad|OpenFileDescriptorCount|MaxFileDescriptorCount):'
+    name: test_os_$1
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><(ProcessCpuLoad|SystemCpuLoad|OpenFileDescriptorCount|MaxFileDescriptorCount):'
+    name: test_os_nogt_$1
+    type: GAUGE
+  - pattern: 'java.lang<type=Runtime><>Uptime:'
+    name: test_uptime_gt
+    type: GAUGE
+  - pattern: 'java.lang<type=Runtime><Uptime:'
+    name: test_uptime_nogt
+    type: GAUGE
+  - pattern: 'java.lang<type=Threading><>ThreadCount:'
+    name: test_threads_gt
+    type: GAUGE
+  - pattern: 'java.lang<type=GarbageCollector, name=(.+)><>CollectionTime:'
+    name: test_gc_gt
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<type=GarbageCollector, name=(.+)><CollectionTime:'
+    name: test_gc_nogt
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<(.+)><>(.+):'
+    name: test_java_dump
+    type: GAUGE
+    labels:
+      bean: "$1"
+      attr: "$2"

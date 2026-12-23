@@ -1,0 +1,14 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "java.lang:type=Memory"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=OperatingSystem,*"
+  - "java.lang:name=null,type=OperatingSystem"
+  - "java.lang:type=Runtime"
+  - "java.lang:type=Runtime,*"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Threading,*"
+  - "java.lang:type=GarbageCollector,*"
+  - "java.lang:type=GarbageCollector,name=*"
+  - "java.lang:name=*,type=GarbageCollector"
