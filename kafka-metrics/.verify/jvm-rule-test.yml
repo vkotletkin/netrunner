@@ -1,0 +1,70 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "java.lang:type=Memory"
+  - "java.lang:type=GarbageCollector,name=*"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Runtime"
+  - "kafka.server:type=raft-metrics"
+rules:
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>(used|max|committed|init)'
+    name: test_heap_old_$1
+    type: GAUGE
+  - pattern: 'java.lang<.*type=Memory.*><HeapMemoryUsage>(used|max|committed|init)'
+    name: test_heap_flex_$1
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><ProcessCpuLoad>'
+    name: test_cpu_old
+    type: GAUGE
+  - pattern: 'java.lang<.*type=OperatingSystem.*><ProcessCpuLoad>'
+    name: test_cpu_flex
+    type: GAUGE
+  - pattern: 'java.lang<name=null, type=OperatingSystem><ProcessCpuLoad>'
+    name: test_cpu_namenull
+    type: GAUGE
+  - pattern: 'java.lang<type=Runtime><Uptime>'
+    name: test_uptime_old
+    type: GAUGE
+  - pattern: 'java.lang<.*type=Runtime.*><Uptime>'
+    name: test_uptime_flex
+    type: GAUGE
+  - pattern: 'java.lang<name=null, type=Runtime><Uptime>'
+    name: test_uptime_namenull
+    type: GAUGE
+  - pattern: 'java.lang<type=Threading><ThreadCount>'
+    name: test_threads_old
+    type: GAUGE
+  - pattern: 'java.lang<.*type=Threading.*><ThreadCount>'
+    name: test_threads_flex
+    type: GAUGE
+  - pattern: 'java.lang<type=GarbageCollector, name=(.+)><CollectionTime>'
+    name: test_gc_old
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<name=(.+), type=GarbageCollector><CollectionTime>'
+    name: test_gc_namefirst
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<.*name=([^,>]+).*type=GarbageCollector.*><CollectionTime>'
+    name: test_gc_flex
+    type: GAUGE
+    labels:
+      gc: "$1"
+  - pattern: 'kafka.server<type=raft-metrics><>current-state: ([a-z]+)'
+    name: test_raft_state_old
+    type: GAUGE
+    value: 1
+    labels:
+      state: "$1"
+  - pattern: 'kafka.server<type=raft-metrics><>current-state'
+    name: test_raft_state_plain
+    type: GAUGE
+  - pattern: 'kafka.server<type=raft-metrics><>(commit-latency-max):'
+    name: test_raft_max_gauge
+    type: GAUGE
+  - pattern: 'kafka.server<type=raft-metrics><>(.+-max):'
+    name: test_raft_max_counter
+    type: COUNTER

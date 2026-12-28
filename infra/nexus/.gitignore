@@ -1,0 +1,6 @@
+.env
+.seed-m2/
+.verify-m2/
+.seed-settings.xml
+.verify-settings.xml
+*.log

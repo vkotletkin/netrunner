@@ -1,0 +1,21 @@
+# CI-образ: Maven + JDK 25. Базовые образы в airgap должны быть заранее в локальном registry.
+# Сборка:
+#   docker build -f infra/nexus/docker/Dockerfile.ci-maven -t maven-ci:25 .
+#
+# Запуск в сети Nexus:
+#   docker run --rm --network nexus-airgap \
+#     -e NEXUS_URL=http://nexus:8081 \
+#     -v "$PWD":/workspace -w /workspace \
+#     maven-ci:25 mvn -B -s /usr/share/maven/ref/settings.xml -DskipTests package
+
+FROM maven:3.9.15-eclipse-temurin-25
+
+ARG NEXUS_URL=http://nexus:8081
+ENV NEXUS_URL=${NEXUS_URL} \
+    NEXUS_ADMIN_USER=admin \
+    NEXUS_ADMIN_PASSWORD=admin123 \
+    MAVEN_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+
+COPY infra/nexus/maven/settings.xml /usr/share/maven/ref/settings.xml
+
+WORKDIR /workspace

@@ -1,0 +1,14 @@
+# Только runtime: jar уже собран в CI (mvn package) и копируется в образ.
+# Удобно, когда сборка идёт в maven-ci контейнере, а Docker только упаковывает.
+#
+#   mvn -s infra/nexus/maven/settings.xml -DskipTests package
+#   docker build -f infra/nexus/docker/Dockerfile.runtime -t netrunner:runtime .
+
+FROM eclipse-temurin:25-jre-alpine
+WORKDIR /app
+RUN addgroup -S app && adduser -S app -G app
+ARG JAR_FILE=target/*.jar
+COPY ${JAR_FILE} /app/application.jar
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/application.jar"]

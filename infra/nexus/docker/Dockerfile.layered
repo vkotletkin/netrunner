@@ -1,0 +1,35 @@
+# Multi-stage + слои Spring Boot 4 (jarmode=tools, не layertools).
+# Меняется код — пересобирается только верхний слой application.
+#
+#   docker build -f infra/nexus/docker/Dockerfile.layered \
+#     --build-arg NEXUS_URL=http://nexus:8081 \
+#     --network nexus-airgap \
+#     -t netrunner:layered .
+
+FROM maven:3.9.15-eclipse-temurin-25 AS build
+ARG NEXUS_URL=http://nexus:8081
+ENV NEXUS_URL=${NEXUS_URL} \
+    NEXUS_ADMIN_USER=admin \
+    NEXUS_ADMIN_PASSWORD=admin123
+WORKDIR /workspace
+COPY infra/nexus/maven/settings.xml /root/.m2/settings.xml
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -s /root/.m2/settings.xml -DskipTests package \
+    && cp target/*.jar /workspace/application.jar
+
+FROM eclipse-temurin:25-jre-alpine AS extract
+WORKDIR /extract
+COPY --from=build /workspace/application.jar application.jar
+RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
+
+FROM eclipse-temurin:25-jre-alpine
+WORKDIR /application
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=extract /extract/extracted/dependencies/ ./
+COPY --from=extract /extract/extracted/spring-boot-loader/ ./
+COPY --from=extract /extract/extracted/snapshot-dependencies/ ./
+COPY --from=extract /extract/extracted/application/ ./
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "application.jar"]

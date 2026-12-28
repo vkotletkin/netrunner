@@ -1,0 +1,43 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+includeObjectNames:
+  - "java.lang:type=Memory"
+  - "java.lang:type=OperatingSystem"
+  - "java.lang:type=OperatingSystem,*"
+  - "java.lang:type=Runtime"
+  - "java.lang:type=Runtime,*"
+  - "java.lang:type=Threading"
+  - "java.lang:type=Threading,*"
+  - "java.lang:type=GarbageCollector,*"
+  - "java.lang:type=GarbageCollector,name=*"
+rules:
+  - pattern: 'java.lang<(.+)><ProcessCpuLoad>'
+    name: test_cpu_capture
+    type: GAUGE
+    labels:
+      bean: "$1"
+  - pattern: 'java.lang<(.+)><Uptime>'
+    name: test_uptime_capture
+    type: GAUGE
+    labels:
+      bean: "$1"
+  - pattern: 'java.lang<(.+)><ThreadCount>'
+    name: test_threads_capture
+    type: GAUGE
+    labels:
+      bean: "$1"
+  - pattern: 'java.lang<(.+)><CollectionTime>'
+    name: test_gc_capture
+    type: GAUGE
+    labels:
+      bean: "$1"
+  - pattern: 'java.lang<(.+)><OpenFileDescriptorCount>'
+    name: test_fd_capture
+    type: GAUGE
+    labels:
+      bean: "$1"
+  - pattern: 'java.lang<(.+)><HeapMemoryUsage>(used)'
+    name: test_heap_capture
+    type: GAUGE
+    labels:
+      bean: "$1"

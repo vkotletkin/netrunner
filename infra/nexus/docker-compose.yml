@@ -1,0 +1,32 @@
+services:
+  nexus:
+    image: sonatype/nexus3:3.68.1
+    platform: linux/amd64
+    container_name: nexus
+    restart: unless-stopped
+    ports:
+      - "${NEXUS_PORT:-8081}:8081"
+    volumes:
+      - nexus-data:/nexus-data
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: "-Xms1200m -Xmx1200m -XX:MaxDirectMemorySize=2g -Djava.util.prefs.userRoot=/nexus-data/javaprefs"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "curl -fsS http://127.0.0.1:8081/service/rest/v1/status >/dev/null || wget -q -O /dev/null http://127.0.0.1:8081/service/rest/v1/status"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 180s
+    networks:
+      - nexus-net
+      - airgap
+
+networks:
+  nexus-net:
+    name: nexus-net
+  airgap:
+    name: nexus-airgap
+    internal: true
+
+volumes:
+  nexus-data:
+    name: nexus-data

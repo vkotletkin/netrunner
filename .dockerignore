@@ -1,0 +1,9 @@
+.git
+.idea
+.m2
+target
+kaggle
+infra/nexus/.seed-m2
+infra/nexus/.verify-m2
+infra/nexus/data
+**/.DS_Store
